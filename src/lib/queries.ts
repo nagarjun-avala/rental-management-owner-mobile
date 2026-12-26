@@ -12,9 +12,10 @@ function useUserId() {
   return useSession((s) => s.user?.id);
 }
 
-function useOwnerQuery<T>(key: unknown[], path: string, extra: { refetchInterval?: number; staleTime?: number } = {}) {
+export function useOwnerQuery<T>(key: unknown[], path: string, extra: { refetchInterval?: number; staleTime?: number; enabled?: boolean } = {}) {
   const userId = useUserId();
-  return useQuery({ queryKey: [...key, userId], queryFn: () => api<T>(path), enabled: !!userId, ...extra });
+  const { enabled = true, ...rest } = extra;
+  return useQuery({ queryKey: [...key, userId], queryFn: () => api<T>(path), enabled: !!userId && enabled, ...rest });
 }
 
 export const useProperties = () => useOwnerQuery<Items<PropertyDTO>>(["properties"], "/properties");
