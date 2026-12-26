@@ -143,7 +143,7 @@ const LISTING_TONE: Record<string, Tone> = { ACTIVE: "good", DRAFT: "muted", PAU
 function ListingCard({ listing: l }: { listing: OwnerListing }) {
   const price = l.kind === "RENT" ? (l.rentPaise ? `${formatINR(l.rentPaise)}/mo` : "") : l.salePricePaise ? formatINR(l.salePricePaise) : "";
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={l.title} onPress={() => router.push(`/property/${l.property.id}`)} className="active:opacity-90">
+    <Pressable accessibilityRole="button" accessibilityLabel={l.title} onPress={() => router.push(l.enquiryCount ? `/enquiries/${l.id}` : `/listing/${l.id}`)} className="active:opacity-90">
       <Card className="flex-row gap-3.5 p-2.5">
         <PropertyThumb id={l.property.id} photos={l.property.photos} width={86} height={86} />
         <View className="flex-1 justify-between py-1 pr-1.5">

@@ -256,7 +256,7 @@ function attentionItems(invoices: InvoiceDTO[], expenses: ExpenseDTO[], fresh: E
     const best = Math.max(...list.map((e) => (e.scoreShared && e.scoreAtApply ? e.scoreAtApply : 0)));
     const title = list.length === 1 ? `${list[0].fromUser.name} applied for ${list[0].listing.title}` : `${list.length} applicants for ${list[0].listing.title}`;
     const sub = best ? `Highest shared HomeTrust ${best}` : list.length === 1 ? "New enquiry" : "New enquiries";
-    out.push({ key: `enq-${listingId}`, icon: UserCheck, tone: "info", title, sub, href: "/homes" });
+    out.push({ key: `enq-${listingId}`, icon: UserCheck, tone: "info", title, sub, href: list.length === 1 ? `/applicant/${list[0].id}` : `/enquiries/${listingId}` });
   }
   for (const l of leases.filter((x) => x.status === "NOTICE")) {
     out.push({

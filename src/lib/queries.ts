@@ -54,6 +54,8 @@ export function noticeHref(link: string | null): Href | null {
   const path = link.split(/[?#]/)[0];
   if (path.startsWith("/maintenance") || path.startsWith("/disputes")) return "/repairs";
   if (path.startsWith("/rent") || path.startsWith("/payments")) return "/rent";
+  const listing = path.match(/^\/listings\/([^/]+)$/);
+  if (listing && listing[1] !== "new") return `/enquiries/${listing[1]}`;
   if (path.startsWith("/properties") || path.startsWith("/listings") || path.startsWith("/leases") || path.startsWith("/tenants")) return "/homes";
   if (path.startsWith("/dashboard")) return "/";
   return null;

@@ -1,10 +1,11 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { ArrowRight, Car, Check, ChevronLeft, Droplets, Dumbbell, ImagePlus, Lock, Minus, Plus, ShieldCheck, Trees, Wifi, X, Zap, Building, type LucideIcon } from "lucide-react-native";
-import { useState, type ComponentProps, type ReactNode } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ArrowRight, Car, Check, ChevronLeft, Droplets, Dumbbell, ImagePlus, ShieldCheck, Trees, Wifi, X, Zap, Building, type LucideIcon } from "lucide-react-native";
+import { useState } from "react";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FURNISHING, label, PROPERTY_TYPES, propertyInputSchema, type Furnishing, type PropertyDTO, type PropertyType } from "@/contracts";
+import { Chip, Field, Input, Stepper } from "@/components/form";
 import { Banner, Button, IconButton, Screen } from "@/components/ui";
 import { ApiError, offlineMessage } from "@/lib/api";
 import { reachableUrl } from "@/lib/config";
@@ -277,66 +278,5 @@ function PhotosStep({ propertyId }: { propertyId: string }) {
         <Button title={photos.length ? "Done" : "Skip for now"} variant={photos.length ? "primary" : "secondary"} disabled={upload.isPending} onPress={() => router.replace(`/property/${propertyId}`)} />
       </View>
     </>
-  );
-}
-
-function Field({ label: text, error, hint, className, children }: { label: string; error?: string; hint?: string; className?: string; children: ReactNode }) {
-  const p = usePalette();
-  return (
-    <View className={`gap-2 ${className ?? ""}`}>
-      <Text className="font-jk-700 text-[14px] text-fg">{text}</Text>
-      {children}
-      {error ? <Text className="font-jk-600 text-[13px] text-bad">{error}</Text> : null}
-      {hint && !error ? (
-        <View className="flex-row items-center gap-1.5">
-          <Lock size={13} color={p.muted} />
-          <Text className="font-jk-500 text-[13px] text-muted">{hint}</Text>
-        </View>
-      ) : null}
-    </View>
-  );
-}
-
-function Input({ error, ...props }: ComponentProps<typeof TextInput> & { error?: boolean }) {
-  const p = usePalette();
-  const [focused, setFocused] = useState(false);
-  return (
-    <TextInput
-      placeholderTextColor={p.muted}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      className={`h-14 rounded-field border bg-card px-4 font-jk-500 text-[16px] text-fg ${error ? "border-bad" : focused ? "border-primary" : "border-input"}`}
-      {...props}
-    />
-  );
-}
-
-function Chip({ text, on, onPress, icon: Icon }: { text: string; on: boolean; onPress: () => void; icon?: LucideIcon }) {
-  const p = usePalette();
-  return (
-    <Pressable
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: on }}
-      onPress={onPress}
-      className={`h-11 flex-row items-center gap-2 rounded-full border px-4 ${on ? "border-fg bg-fg" : "border-border bg-card"}`}
-    >
-      {Icon ? <Icon size={16} color={on ? p.bg : p.fg} /> : null}
-      <Text className={`font-jk-700 text-[14px] ${on ? "text-bg" : "text-fg"}`}>{text}</Text>
-    </Pressable>
-  );
-}
-
-function Stepper({ value, onChange }: { value: number; onChange: (v: number) => void }) {
-  const p = usePalette();
-  return (
-    <View className="h-14 flex-row items-center justify-between rounded-field border border-input bg-card px-2">
-      <Pressable accessibilityRole="button" accessibilityLabel="Fewer" disabled={value <= 0} onPress={() => onChange(value - 1)} className="h-10 w-10 items-center justify-center rounded-xl bg-soft">
-        <Minus size={18} color={value <= 0 ? p.muted : p.fg} />
-      </Pressable>
-      <Text className="font-jk-700 text-[17px] text-fg">{value}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="More" disabled={value >= 20} onPress={() => onChange(value + 1)} className="h-10 w-10 items-center justify-center rounded-xl bg-soft">
-        <Plus size={18} color={p.fg} />
-      </Pressable>
-    </View>
   );
 }
