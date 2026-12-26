@@ -48,11 +48,15 @@ export function usePortfolioCounts() {
 
 /**
  * Maps an owner web-app link from a notification to a screen in this app.
- * Detail screens arrive in later updates, so for now most links open the matching tab.
+ * Links without a screen of their own open the matching tab.
  */
 export function noticeHref(link: string | null): Href | null {
   if (!link) return null;
   const path = link.split(/[?#]/)[0];
+  const bill = link.match(/[?&]bill=([^&#]+)/);
+  if (path.startsWith("/maintenance") && bill) return `/bill/${bill[1]}`;
+  const ticket = path.match(/^\/maintenance\/([^/]+)$/);
+  if (ticket) return `/repair/${ticket[1]}`;
   if (path.startsWith("/maintenance") || path.startsWith("/disputes")) return "/repairs";
   if (path.startsWith("/rent") || path.startsWith("/payments")) return "/rent";
   const listing = path.match(/^\/listings\/([^/]+)$/);

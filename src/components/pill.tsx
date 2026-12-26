@@ -12,3 +12,8 @@ export function Pill({ tone, children }: { tone: Tone; children: string }) {
     </View>
   );
 }
+
+/** Soft background class and icon colour for a tone, for tinted icon tiles. */
+export const TONE_BG = BG;
+export const toneColor = (p: Record<"good" | "warn" | "bad" | "info" | "accentFg" | "muted", string>, t: Tone) =>
+  ({ good: p.good, warn: p.warn, bad: p.bad, info: p.info, accent: p.accentFg, muted: p.muted })[t];
