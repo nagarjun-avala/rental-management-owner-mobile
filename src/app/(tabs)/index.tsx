@@ -241,7 +241,7 @@ function attentionItems(invoices: InvoiceDTO[], expenses: ExpenseDTO[], fresh: E
         tone: "good",
         title: `Confirm ${firstName(i.tenant.name)}'s rent`,
         sub: `${pay.hasProof ? "UPI proof" : "Reported"} · ${formatINR(pay.amountPaise)}${ref}`,
-        href: "/rent",
+        href: `/payment/${pay.id}?invoiceId=${i.id}`,
       });
     }
   }

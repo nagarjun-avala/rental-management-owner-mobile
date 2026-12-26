@@ -36,20 +36,22 @@ type ButtonProps = Omit<PressableProps, "children"> & {
   icon?: LucideIcon;
   loading?: boolean;
   className?: string;
+  /** sm: shorter and tighter, for two buttons side by side inside a card. */
+  size?: "md" | "sm";
 };
 
 /** Primary: violet gradient pill like the designs. Secondary: card-coloured with a border. */
-export function Button({ title, variant = "primary", icon: Icon, loading, disabled, className, ...props }: ButtonProps) {
+export function Button({ title, variant = "primary", icon: Icon, loading, disabled, className, size = "md", ...props }: ButtonProps) {
   const p = usePalette();
   const off = disabled || loading;
   const content = (
-    <View className="h-14 flex-row items-center justify-center gap-2.5 px-5">
+    <View className={cx("flex-row items-center justify-center", size === "sm" ? "h-12 gap-1.5 px-3" : "h-14 gap-2.5 px-5")}>
       {loading ? (
         <ActivityIndicator color={variant === "primary" ? "#fff" : p.fg} />
       ) : (
         <>
-          {Icon ? <Icon size={20} color={variant === "primary" ? "#fff" : p.fg} /> : null}
-          <Text className={cx("font-jk-700 text-[16px]", variant === "primary" ? "text-white" : "text-fg")}>{title}</Text>
+          {Icon ? <Icon size={size === "sm" ? 18 : 20} color={variant === "primary" ? "#fff" : p.fg} /> : null}
+          <Text numberOfLines={size === "sm" ? 1 : undefined} className={cx("font-jk-700", size === "sm" ? "text-[15px]" : "text-[16px]", variant === "primary" ? "text-white" : "text-fg")}>{title}</Text>
         </>
       )}
     </View>
