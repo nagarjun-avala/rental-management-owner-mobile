@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { ChevronLeft, FileText, Mail, MapPin, Megaphone, Pencil, ReceiptIndianRupee, Wrench, type LucideIcon } from "lucide-react-native";
+import { ChevronLeft, FilePlus, FileText, Mail, MapPin, Megaphone, MessageCircle, Pencil, ReceiptIndianRupee, Wrench, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { creditCapPaise, formatINR, label, lateFeeCapText } from "@/contracts";
@@ -10,6 +10,7 @@ import { PropertyThumb } from "@/components/property-thumb";
 import { Skeleton } from "@/components/skeleton";
 import { Banner, Button, Card, IconButton, Screen } from "@/components/ui";
 import { WEB_URL } from "@/lib/config";
+import { useTenantScore } from "@/lib/listings";
 import { usePortfolio, useProperty, useRepairCap, useSetRepairCap } from "@/lib/properties";
 import { usePalette } from "@/theme/colors";
 
@@ -22,6 +23,7 @@ export default function PropertyScreen() {
   const property = useProperty(id);
   const portfolio = usePortfolio();
   const row = portfolio.rows.find((r) => r.property.id === id);
+  const tenantScore = useTenantScore(row?.lease?.id, row?.lease?.status === "ACTIVE" || row?.lease?.status === "NOTICE").data;
   const [refreshing, setRefreshing] = useState(false);
   const pr = property.data ?? row?.property;
   const lease = row?.lease;
@@ -61,9 +63,13 @@ export default function PropertyScreen() {
     ...(lease ? [{ icon: FileText, title: "Lease", onPress: () => WebBrowser.openBrowserAsync(`${WEB_URL}/leases/${lease.id}`) }] : []),
     ...(lease ? [{ icon: ReceiptIndianRupee, title: "Invoices", onPress: () => router.navigate("/rent") }] : []),
     ...(lease ? [{ icon: Wrench, title: "Repairs", onPress: () => router.navigate("/repairs") }] : []),
-    listing
-      ? { icon: Megaphone, title: "Listing", onPress: () => WebBrowser.openBrowserAsync(`${WEB_URL}/listings/${listing.id}`) }
-      : { icon: Megaphone, title: "List it", onPress: () => WebBrowser.openBrowserAsync(`${WEB_URL}/listings/new?propertyId=${pr.id}`) },
+    ...(listing
+      ? [{ icon: Megaphone, title: "Listing", onPress: () => router.push(`/listing/${listing.id}`) }]
+      : !lease
+        ? [{ icon: Megaphone, title: "List it", onPress: () => router.push(`/listing/new?propertyId=${pr.id}`) }]
+        : []),
+    ...(!lease && listing ? [{ icon: MessageCircle, title: "Enquiries", onPress: () => router.push(`/enquiries/${listing.id}`) }] : []),
+    ...(!lease && listing?.kind === "RENT" ? [{ icon: FilePlus, title: "New lease", onPress: () => router.push(`/lease/new?listingId=${listing.id}`) }] : []),
   ];
 
   return (
@@ -98,6 +104,7 @@ export default function PropertyScreen() {
                 </Text>
                 <Text className="font-jk-500 text-[13px] text-muted">
                   {lease.status === "PENDING_TENANT" ? `Invited · starts ${monthYear(lease.startDate)}` : `Tenant since ${monthYear(lease.startDate)}`}
+                  {tenantScore ? ` · HomeTrust ${tenantScore.score.score}` : ""}
                 </Text>
               </View>
               <IconButton icon={Mail} label={`Email ${lease.tenant.name}`} onPress={() => Linking.openURL(`mailto:${lease.tenant.email}`)} />
