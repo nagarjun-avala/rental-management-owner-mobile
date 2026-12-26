@@ -95,7 +95,7 @@ export default function Home() {
         <View className="mt-4 flex-row gap-3">
           <StatTile icon={Wrench} tone="warn" value={maint.data?.openTickets} loading={maint.isLoading} label="Open repairs" href="/repairs" />
           <StatTile icon={MessageCircle} tone="info" value={enquiries.data ? fresh.length : undefined} loading={enquiries.isLoading} label="New enquiries" href="/homes" />
-          <StatTile icon={ShieldCheck} tone="accent" value={score.data?.score} loading={score.isLoading} label="My HomeTrust" href="/me" />
+          <StatTile icon={ShieldCheck} tone="accent" value={score.data?.score} loading={score.isLoading} label="My HomeTrust" href="/hometrust" />
         </View>
 
         <Text className="mb-3 ml-1 mt-7 font-jk-800 text-[17px] text-fg">Needs your attention</Text>

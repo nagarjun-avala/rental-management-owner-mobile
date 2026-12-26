@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { ChevronRight, Clock, ReceiptText, Wrench } from "lucide-react-native";
+import { ChevronRight, Clock, ReceiptText, Users, Wrench } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { formatINR, maintenanceLabel, type ExpenseDTO, type TicketDTO } from "@/contracts";
@@ -9,7 +9,7 @@ import { ComingSoon } from "@/components/coming-soon";
 import { Segmented } from "@/components/form";
 import { Pill, TONE_BG, toneColor } from "@/components/pill";
 import { Skeleton } from "@/components/skeleton";
-import { Banner, Card, Screen } from "@/components/ui";
+import { Banner, Card, IconButton, Screen } from "@/components/ui";
 import { shortDate } from "@/lib/format";
 import { CATEGORY_UI, EXPENSE_UI, STATUS_UI, isOpenTicket, ticketClock, urgencyTone, useExpenses, useTickets } from "@/lib/repairs";
 import { usePalette } from "@/theme/colors";
@@ -47,9 +47,12 @@ export default function Repairs() {
   return (
     <Screen>
       <ScrollView contentContainerClassName="px-5 pb-8" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={p.primary} />}>
-        <View className="pb-4 pt-2">
-          <Text className="font-jk-800 text-[30px] tracking-tight text-fg">Repairs</Text>
-          <Text className="font-jk-500 text-[15px] text-muted">Requests and bills from your tenants</Text>
+        <View className="flex-row items-start justify-between gap-3 pb-4 pt-2">
+          <View className="flex-1">
+            <Text className="font-jk-800 text-[30px] tracking-tight text-fg">Repairs</Text>
+            <Text className="font-jk-500 text-[15px] text-muted">Requests and bills from your tenants</Text>
+          </View>
+          <IconButton icon={Users} label="Repair vendors" onPress={() => router.push("/vendors")} />
         </View>
         <Segmented
           options={[
