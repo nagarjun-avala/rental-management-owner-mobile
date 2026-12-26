@@ -1,0 +1,60 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { Href } from "expo-router";
+import type { EnquiryDTO, ExpenseDTO, InvoiceListDTO, LeaseDTO, ListingDTO, MaintenanceSummaryDTO, NotificationListDTO, OwnerRentSummaryDTO, PropertyDTO, ScoreDTO } from "@/contracts";
+import { api } from "./api";
+import { useSession } from "./session";
+
+type Items<T> = { items: T[] };
+export type OwnerListing = ListingDTO & { enquiryCount: number };
+
+/** Every query waits for a signed-in user and keys on their id, so a new sign-in never sees the last owner's data. */
+function useUserId() {
+  return useSession((s) => s.user?.id);
+}
+
+function useOwnerQuery<T>(key: unknown[], path: string, extra: { refetchInterval?: number; staleTime?: number } = {}) {
+  const userId = useUserId();
+  return useQuery({ queryKey: [...key, userId], queryFn: () => api<T>(path), enabled: !!userId, ...extra });
+}
+
+export const useProperties = () => useOwnerQuery<Items<PropertyDTO>>(["properties"], "/properties");
+export const useMyListings = () => useOwnerQuery<Items<OwnerListing>>(["listings", "all"], "/listings/mine");
+export const useLeases = () => useOwnerQuery<Items<LeaseDTO>>(["leases"], "/leases");
+export const useReceivedEnquiries = () => useOwnerQuery<Items<EnquiryDTO>>(["enquiries", "all"], "/enquiries/received");
+export const useRentSummary = () => useOwnerQuery<OwnerRentSummaryDTO>(["invoices", "summary"], "/invoices/summary");
+export const useOpenInvoices = () => useOwnerQuery<InvoiceListDTO>(["invoices", "OPEN"], "/invoices?filter=OPEN&pageSize=100");
+export const useMaintenanceSummary = () => useOwnerQuery<MaintenanceSummaryDTO>(["tickets", "summary"], "/tickets/summary");
+export const usePendingExpenses = () => useOwnerQuery<Items<ExpenseDTO>>(["expenses", "PENDING"], "/expenses?status=PENDING");
+export const useMyScore = () => useOwnerQuery<ScoreDTO>(["score", "me"], "/scores/me", { staleTime: 60_000 });
+export const useNotifications = () => useOwnerQuery<NotificationListDTO>(["notifications"], "/notifications", { refetchInterval: 60_000 });
+
+export function useMarkRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { ids?: string[]; all?: boolean }) => api("/notifications/read", { method: "POST", json: body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications"] }),
+  });
+}
+
+/** Homes with their open lease: how many there are and how many are let. */
+export function usePortfolioCounts() {
+  const props = useProperties();
+  const leases = useLeases();
+  const homes = props.data?.items.length ?? 0;
+  const let_ = new Set((leases.data?.items ?? []).filter((l) => l.status === "ACTIVE" || l.status === "NOTICE").map((l) => l.propertyId)).size;
+  return { homes, let: let_, isLoading: props.isLoading || leases.isLoading };
+}
+
+/**
+ * Maps an owner web-app link from a notification to a screen in this app.
+ * Detail screens arrive in later updates, so for now most links open the matching tab.
+ */
+export function noticeHref(link: string | null): Href | null {
+  if (!link) return null;
+  const path = link.split(/[?#]/)[0];
+  if (path.startsWith("/maintenance") || path.startsWith("/disputes")) return "/repairs";
+  if (path.startsWith("/rent") || path.startsWith("/payments")) return "/rent";
+  if (path.startsWith("/properties") || path.startsWith("/listings") || path.startsWith("/leases") || path.startsWith("/tenants")) return "/homes";
+  if (path.startsWith("/dashboard")) return "/";
+  return null;
+}
