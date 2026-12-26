@@ -197,7 +197,7 @@ function NoHomesHero() {
       <Text className="mt-1 font-jk-800 text-[26px] leading-[32px] tracking-tight text-white">Add your first home to list it and collect rent.</Text>
       <Pressable
         accessibilityRole="button"
-        onPress={() => router.navigate("/homes")}
+        onPress={() => router.push("/property/new")}
         className="mt-5 h-12 flex-row items-center justify-center gap-2 self-start rounded-2xl bg-white px-5 active:opacity-85"
       >
         <Plus size={18} color="#2e2a9e" />
