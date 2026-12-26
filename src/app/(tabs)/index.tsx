@@ -248,7 +248,7 @@ function attentionItems(invoices: InvoiceDTO[], expenses: ExpenseDTO[], fresh: E
   for (const e of expenses) {
     const days = Math.ceil((new Date(e.reviewDueAt).getTime() - Date.now()) / DAY);
     const when = days <= 0 ? "reply today" : days === 1 ? "reply by tomorrow" : `reply in ${days} days`;
-    out.push({ key: `exp-${e.id}`, icon: Hammer, tone: "warn", title: "Repair bill to review", sub: `${e.description} · ${formatINR(e.amountPaise)} · ${when}`, href: "/repairs" });
+    out.push({ key: `exp-${e.id}`, icon: Hammer, tone: "warn", title: "Repair bill to review", sub: `${e.description} · ${formatINR(e.amountPaise)} · ${when}`, href: `/bill/${e.id}` });
   }
   const byListing = new Map<string, EnquiryDTO[]>();
   for (const e of fresh) byListing.set(e.listingId, [...(byListing.get(e.listingId) ?? []), e]);
