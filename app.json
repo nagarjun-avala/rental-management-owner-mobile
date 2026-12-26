@@ -41,7 +41,14 @@
       ],
       "expo-secure-store",
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "HomeLedger Owner needs your photos to add pictures of your homes and attach receipts.",
+          "cameraPermission": "HomeLedger Owner uses the camera to photograph your homes and receipts."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
