@@ -53,7 +53,7 @@ export default function Vendors() {
                 accessibilityRole="button"
                 accessibilityLabel={v.name}
                 onPress={() => setEditing(v)}
-                className={`flex-row items-center gap-3.5 px-4 py-3.5 active:opacity-80 ${i ? "border-t border-border" : ""}`}
+                className={`flex-row items-center gap-3.5 px-4 py-3.5 active:opacity-80 border-border ${i ? "border-t" : ""}`}
               >
                 <Avatar name={v.name} size={44} />
                 <View className="flex-1">

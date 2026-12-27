@@ -187,7 +187,7 @@ function InvoiceRow({ i, last }: { i: InvoiceDTO; last: boolean }) {
     <Pressable
       accessibilityRole="button"
       onPress={() => router.push(pending ? `/payment/${pending.id}?invoiceId=${i.id}` : `/property/${i.property.id}`)}
-      className={`flex-row items-center gap-3 py-3.5 active:opacity-80 ${last ? "" : "border-b border-border"}`}
+      className={`flex-row items-center gap-3 py-3.5 active:opacity-80 border-border ${last ? "" : "border-b"}`}
     >
       <Avatar name={i.tenant.name} size={44} />
       <View className="flex-1">

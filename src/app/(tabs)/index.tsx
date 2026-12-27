@@ -280,7 +280,7 @@ function AttentionRow({ icon: Icon, tone, title, sub, href, last }: Attention & 
   const p = usePalette();
   const bg = { good: "bg-good-bg", warn: "bg-warn-bg", info: "bg-info-bg", bad: "bg-bad-bg" }[tone];
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.navigate(href)} className={`flex-row items-center gap-3.5 py-3.5 active:opacity-80 ${last ? "" : "border-b border-border"}`}>
+    <Pressable accessibilityRole="button" onPress={() => router.navigate(href)} className={`flex-row items-center gap-3.5 py-3.5 active:opacity-80 border-border ${last ? "" : "border-b"}`}>
       <View className={`h-11 w-11 items-center justify-center rounded-2xl ${bg}`}>
         <Icon size={20} color={p[tone]} />
       </View>

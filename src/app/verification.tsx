@@ -94,7 +94,7 @@ export default function Verification() {
                         ? (s.note ?? "Not accepted. Upload a clearer one.")
                         : (s.note ?? ui.hint);
                 return (
-                  <Pressable key={s.key} onPress={() => openStep(s)} className={`flex-row items-center gap-3.5 px-4 py-4 active:opacity-80 ${i ? "border-t border-border" : ""}`}>
+                  <Pressable key={s.key} onPress={() => openStep(s)} className={`flex-row items-center gap-3.5 px-4 py-4 active:opacity-80 border-border ${i ? "border-t" : ""}`}>
                     <View className={`h-12 w-12 items-center justify-center rounded-2xl ${s.status === "DONE" ? "bg-good-bg" : s.status === "PENDING" ? "bg-warn-bg" : "bg-accent"}`}>
                       <Icon size={22} color={s.status === "DONE" ? p.good : s.status === "PENDING" ? p.warn : p.accentFg} />
                     </View>

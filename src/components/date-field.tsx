@@ -83,7 +83,7 @@ function Calendar({ value, min, onPick }: { value: string; min?: string; onPick:
           const on = iso === value;
           return (
             <Pressable key={i} disabled={off} onPress={() => onPick(iso)} style={{ width: `${100 / 7}%` }} className="h-10 items-center justify-center">
-              <View className={`h-9 w-9 items-center justify-center rounded-full ${on ? "bg-primary" : ""}`}>
+              <View className={`h-9 w-9 items-center justify-center rounded-full ${on ? "bg-primary" : "bg-card"}`}>
                 <Text className={`font-jk-600 text-[14px] ${on ? "text-white" : off ? "text-muted opacity-40" : "text-fg"}`}>{d}</Text>
               </View>
             </Pressable>
