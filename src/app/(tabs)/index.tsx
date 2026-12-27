@@ -215,7 +215,9 @@ function StatTile({ icon: Icon, tone, value, loading, label, href }: { icon: Luc
   const color = { warn: p.warn, info: p.info, accent: p.accentFg }[tone];
   return (
     <Pressable className="flex-1" accessibilityRole="button" accessibilityLabel={label} onPress={() => router.navigate(href)}>
-      <Card className="flex-1 p-3">
+      {/* grow, not flex-1: on Android (Yoga) flex-1 means a zero flex-basis, so inside this content-sized column the card shrank to
+          its padding after a refresh and the icon and text spilled out below it. grow keeps the content height and still fills the row. */}
+      <Card className="grow p-3">
         <View className={`h-10 w-10 items-center justify-center rounded-xl ${TILE_BG[tone]}`}>
           <Icon size={20} color={color} />
         </View>
