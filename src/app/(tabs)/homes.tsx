@@ -52,7 +52,7 @@ export default function Homes() {
               accessibilityRole="tab"
               accessibilityState={{ selected: tab === key }}
               onPress={() => setTab(key)}
-              className={`h-10 flex-1 items-center justify-center rounded-xl ${tab === key ? "bg-card shadow-sm shadow-navy/10" : ""}`}
+              className={`h-10 flex-1 items-center justify-center rounded-xl ${tab === key ? "bg-card shadow-sm shadow-navy/10" : "bg-soft shadow-none"}`}
             >
               <Text className={`font-jk-700 text-[15px] ${tab === key ? "text-fg" : "text-muted"}`}>{text}</Text>
             </Pressable>

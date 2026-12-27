@@ -164,7 +164,7 @@ function Hero({ e, data }: { e: EnquiryDTO; data?: ApplicantScoreDTO }) {
 
 function TrustRow({ icon: Icon, bg, color, title, sub, right, last }: { icon: typeof Star; bg: string; color: string; title: string; sub: string; right: ReactNode; last?: boolean }) {
   return (
-    <View className={`flex-row items-center gap-3.5 py-3.5 ${last ? "" : "border-b border-border"}`}>
+    <View className={`flex-row items-center gap-3.5 py-3.5 border-border ${last ? "" : "border-b"}`}>
       <View className={`h-11 w-11 items-center justify-center rounded-2xl ${bg}`}>
         <Icon size={20} color={color} />
       </View>

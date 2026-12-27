@@ -103,7 +103,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
           accessibilityRole="radio"
           accessibilityState={{ checked: value === v }}
           onPress={() => onChange(v)}
-          className={`h-11 flex-1 items-center justify-center rounded-xl ${value === v ? "bg-card shadow-sm shadow-navy/10" : ""}`}
+          className={`h-11 flex-1 items-center justify-center rounded-xl ${value === v ? "bg-card shadow-sm shadow-navy/10" : "bg-soft shadow-none"}`}
         >
           <Text className={`font-jk-700 text-[15px] ${value === v ? "text-fg" : "text-muted"}`}>{text}</Text>
         </Pressable>
