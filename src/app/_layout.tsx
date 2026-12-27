@@ -12,11 +12,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { refreshSession } from "@/lib/api";
+import { BlueprintArt } from "@/components/launch/blueprint";
+import { LaunchScreen } from "@/components/launch/launch-screen";
+import { refreshSession, restartSessionRestore } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { palette } from "@/theme/colors";
 
@@ -40,11 +42,15 @@ export default function RootLayout() {
     refreshSession();
   }, []);
 
+  // The native splash hands over to the animated launch screen as soon as the fonts are in; the app mounts under it
+  // once the session is known, and the launch screen fades out on top.
+  const [launching, setLaunching] = useState(true);
+  const endLaunch = useCallback(() => setLaunching(false), []);
   const ready = fontsLoaded && status !== "loading";
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
-  }, [ready]);
-  if (!ready) return null;
+    if (fontsLoaded) SplashScreen.hideAsync();
+  }, [fontsLoaded]);
+  if (!fontsLoaded) return null;
 
   const base = scheme === "dark" ? DarkTheme : DefaultTheme;
   const navTheme = { ...base, colors: { ...base.colors, background: p.bg, card: p.card, text: p.fg, border: p.border, primary: p.primary } };
@@ -55,31 +61,45 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <ThemeProvider value={navTheme}>
             <StatusBar style="auto" />
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: p.bg } }}>
-              <Stack.Protected guard={status === "signedIn"}>
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="notifications" />
-                <Stack.Screen name="property/[id]" />
-                <Stack.Screen name="property/new" />
-                <Stack.Screen name="property/edit/[id]" />
-                <Stack.Screen name="listing/new" />
-                <Stack.Screen name="listing/[id]" />
-                <Stack.Screen name="enquiries/[listingId]" />
-                <Stack.Screen name="applicant/[id]" />
-                <Stack.Screen name="lease/new" />
-                <Stack.Screen name="payment/[id]" />
-                <Stack.Screen name="repair/[id]" />
-                <Stack.Screen name="bill/[id]" />
-                <Stack.Screen name="hometrust" />
-                <Stack.Screen name="verification" />
-                <Stack.Screen name="reviews" />
-                <Stack.Screen name="upi" />
-                <Stack.Screen name="vendors" />
-              </Stack.Protected>
-              <Stack.Protected guard={status !== "signedIn"}>
-                <Stack.Screen name="(auth)" />
-              </Stack.Protected>
-            </Stack>
+            {ready ? (
+              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: p.bg } }}>
+                <Stack.Protected guard={status === "signedIn"}>
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="notifications" />
+                  <Stack.Screen name="property/[id]" />
+                  <Stack.Screen name="property/new" />
+                  <Stack.Screen name="property/edit/[id]" />
+                  <Stack.Screen name="listing/new" />
+                  <Stack.Screen name="listing/[id]" />
+                  <Stack.Screen name="enquiries/[listingId]" />
+                  <Stack.Screen name="applicant/[id]" />
+                  <Stack.Screen name="lease/new" />
+                  <Stack.Screen name="payment/[id]" />
+                  <Stack.Screen name="repair/[id]" />
+                  <Stack.Screen name="bill/[id]" />
+                  <Stack.Screen name="hometrust" />
+                  <Stack.Screen name="verification" />
+                  <Stack.Screen name="reviews" />
+                  <Stack.Screen name="upi" />
+                  <Stack.Screen name="vendors" />
+                </Stack.Protected>
+                <Stack.Protected guard={status !== "signedIn"}>
+                  <Stack.Screen name="(auth)" />
+                </Stack.Protected>
+              </Stack>
+            ) : null}
+            {launching ? (
+              <LaunchScreen
+                ready={ready}
+                onDone={endLaunch}
+                onRetry={restartSessionRestore}
+                name="HomeLedger Owner"
+                tagline="Your homes, rent and repairs in one place."
+                brand={["#fcc54a", "#c2410c"]}
+                nameAt={1900}
+                Art={BlueprintArt}
+              />
+            ) : null}
           </ThemeProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
