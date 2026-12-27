@@ -15,7 +15,7 @@
     "android": {
       "package": "com.homeledger.owner",
       "adaptiveIcon": {
-        "backgroundColor": "#5046e5",
+        "backgroundColor": "#d97706",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
