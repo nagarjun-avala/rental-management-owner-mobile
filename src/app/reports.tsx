@@ -67,7 +67,7 @@ export default function Reports() {
           <>
             <View className="flex-row flex-wrap gap-3">
               <Stat icon={IndianRupee} label="Received" value={formatINR(r.totals.receivedPaise)} sub={r.fyLabel} tone="good" />
-              <Stat icon={Receipt} label="Billed" value={formatINR(r.totals.rentBilledPaise + r.totals.maintenanceBilledPaise + r.totals.lateFeesPaise)} sub={`Rent ${formatINR(r.totals.rentBilledPaise)}`} />
+              <Stat icon={Receipt} label="Billed" value={formatINR(r.totals.rentBilledPaise + r.totals.maintenanceBilledPaise + r.totals.utilitiesBilledPaise + r.totals.lateFeesPaise)} sub={`Rent ${formatINR(r.totals.rentBilledPaise)}`} />
               <Stat icon={Wallet} label="Outstanding" value={formatINR(r.totals.outstandingPaise)} sub="Unpaid this year" tone={r.totals.outstandingPaise ? "bad" : undefined} />
               <Stat icon={CalendarDays} label="Vacant days" value={String(r.totals.vacantDays)} sub={`${r.totals.occupiedDays} let days so far`} />
             </View>
@@ -119,6 +119,7 @@ function PropertyCard({ row: x, total }: { row: OwnerIncomeRow; total?: boolean 
   const lines: [string, number][] = [
     ["Rent billed", x.rentBilledPaise],
     ["Maintenance", x.maintenanceBilledPaise],
+    ["Utility bills", x.utilitiesBilledPaise],
     ["Late fees", x.lateFeesPaise],
     ["Repair credits", x.creditsPaise],
     ["Deposit kept", x.depositDeductionsPaise],
