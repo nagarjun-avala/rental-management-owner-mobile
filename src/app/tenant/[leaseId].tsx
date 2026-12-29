@@ -1,8 +1,8 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { FileText, Mail, RefreshCw, Star } from "lucide-react-native";
-import { Linking, RefreshControl, ScrollView, Text, View } from "react-native";
+import { FileText, Mail, Plus, RefreshCw, Star } from "lucide-react-native";
+import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { formatINR, type InvoiceDTO, type LeaseDTO } from "@/contracts";
 import { Avatar } from "@/components/avatar";
 import { BackHeader } from "@/components/back-header";
@@ -18,6 +18,7 @@ import { useTenantScore } from "@/lib/listings";
 import { useLeases } from "@/lib/queries";
 import { useLeaseInvoices } from "@/lib/rent";
 import { LEASE_TONE, leaseStatusText } from "@/lib/tenants";
+import { useRemoveBill, useUtilityBills } from "@/lib/utilities";
 import { usePalette } from "@/theme/colors";
 
 const MONTH_BG: Record<Tone, string> = { good: "bg-good-bg", warn: "bg-warn-bg", bad: "bg-bad-bg", info: "bg-info-bg", accent: "bg-accent", muted: "bg-soft" };
@@ -117,6 +118,8 @@ function Detail({ l, refresh, refreshing }: { l: LeaseDTO; refresh: () => void; 
           )}
         </Card>
 
+        {active ? <UtilityBills leaseId={l.id} /> : null}
+
         <Card className="gap-3">
           <Text className="font-jk-800 text-[16px] text-fg">HomeTrust score</Text>
           {!active ? (
@@ -163,5 +166,44 @@ function Detail({ l, refresh, refreshing }: { l: LeaseDTO; refresh: () => void; 
         <Button variant="secondary" icon={FileText} title="Open full lease" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/leases/${l.id}`)} />
       </ScrollView>
     </Screen>
+  );
+}
+
+/** Electricity, water, society and other bills: waiting for the next invoice, or on an unpaid one (removable). */
+function UtilityBills({ leaseId }: { leaseId: string }) {
+  const bills = useUtilityBills(leaseId);
+  const remove = useRemoveBill();
+  const items = (bills.data?.items ?? []).filter((b) => b.removable);
+  return (
+    <Card className="gap-3">
+      <View className="flex-row items-center justify-between">
+        <Text className="font-jk-800 text-[16px] text-fg">Utility bills</Text>
+        <Button size="sm" variant="secondary" icon={Plus} title="Add a bill" onPress={() => router.push(`/utility/${leaseId}`)} />
+      </View>
+      {bills.error ? <Banner tone="bad">{bills.error.message}</Banner> : null}
+      {remove.error ? <Banner tone="bad">{remove.error.message}</Banner> : null}
+      {items.length ? (
+        items.map((b) => (
+          <View key={b.id} className="flex-row items-center gap-3 border-t border-border pt-3">
+            <View className="flex-1">
+              <Text className="font-jk-700 text-[14px] text-fg" numberOfLines={2}>
+                {b.label}
+              </Text>
+              <Text className="font-jk-500 text-[13px] text-muted">{b.invoiceNumber ?? "Next rent invoice"}</Text>
+            </View>
+            <View className="items-end gap-1">
+              <Text className="font-jk-800 text-[15px] text-fg">{formatINR(b.amountPaise)}</Text>
+              <Pressable accessibilityRole="button" disabled={remove.isPending} onPress={() => remove.mutate(b.id)} className="active:opacity-70">
+                <Text className="font-jk-600 text-[13px] text-muted">{remove.isPending && remove.variables === b.id ? "Removing..." : "Remove"}</Text>
+              </Pressable>
+            </View>
+          </View>
+        ))
+      ) : bills.isLoading ? (
+        <Skeleton className="h-12 rounded-xl" />
+      ) : (
+        <Text className="font-jk-500 text-[14px] text-muted">Pass on electricity, water or society bills. They go on an unpaid invoice before its due date, or on the next rent invoice.</Text>
+      )}
+    </Card>
   );
 }
