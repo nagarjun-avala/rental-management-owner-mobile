@@ -13,6 +13,9 @@ import { WEB_URL } from "@/lib/config";
 import { useTenantScore } from "@/lib/listings";
 import { usePortfolio, useProperty, useRepairCap, useSetRepairCap } from "@/lib/properties";
 import { usePalette } from "@/theme/colors";
+import { shareInvite, useCancelInvite, useInvites } from "@/lib/invites";
+import { canRenew, isUpcoming } from "@/lib/leases";
+import { useLeases } from "@/lib/queries";
 
 const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
@@ -25,13 +28,16 @@ export default function PropertyScreen() {
   const row = portfolio.rows.find((r) => r.property.id === id);
   const tenantScore = useTenantScore(row?.lease?.id, row?.lease?.status === "ACTIVE" || row?.lease?.status === "NOTICE").data;
   const [refreshing, setRefreshing] = useState(false);
+  const leases = useLeases();
+  const invites = useInvites();
+  const cancelInvite = useCancelInvite();
   const pr = property.data ?? row?.property;
   const lease = row?.lease;
   const listing = row?.listing;
 
   async function refresh() {
     setRefreshing(true);
-    await Promise.all([property.refetch(), portfolio.refetch()]);
+    await Promise.all([property.refetch(), portfolio.refetch(), invites.refetch()]);
     setRefreshing(false);
   }
 
@@ -47,6 +53,11 @@ export default function PropertyScreen() {
       </Screen>
     );
   }
+
+  const invite = invites.data?.items.find((i) => i.propertyId === pr.id);
+  // The lease to renew: the running one, or the last ended one while the home is empty.
+  const renewable = (lease ? [lease] : (leases.data?.items ?? []).filter((l) => l.propertyId === pr.id && l.status === "ENDED").slice(0, 1)).find(canRenew);
+  const nextLease = leases.data?.items.find((l) => l.propertyId === pr.id && isUpcoming(l));
 
   const leaseLine = lease
     ? lease.status === "PENDING_TENANT"
@@ -114,6 +125,31 @@ export default function PropertyScreen() {
             <Fact k="Deposit" v={formatINR(lease.depositPaise)} />
             <Fact k="Late fee cap" v={lateFeeCapText(lease) ?? (lease.lateFeePerDayPaise ? "No cap" : "No late fee")} />
           </Card>
+        ) : null}
+
+        {invite ? (
+          <Card className="mt-4 gap-3 p-4">
+            <Text className="font-jk-800 text-[16px] text-fg">{invite.status === "EXPIRED" ? "Invite expired" : "Waiting to join"}</Text>
+            <Text className="font-jk-500 text-[14px] leading-[20px] text-muted">
+              {invite.name || invite.email || `+91 ${invite.phone}`} · {formatINR(invite.rentPaise)} a month. The lease reaches them once they sign up from your link.
+            </Text>
+            <View className="flex-row gap-3">
+              <Button className="flex-1" variant="secondary" title="Cancel" loading={cancelInvite.isPending} onPress={() => cancelInvite.mutate(invite.id)} />
+              {invite.url ? <Button className="flex-[1.6]" title="Share link" onPress={() => shareInvite(invite)} /> : null}
+            </View>
+            {cancelInvite.error ? <Banner tone="bad">{cancelInvite.error.message}</Banner> : null}
+          </Card>
+        ) : null}
+
+        {nextLease ? (
+          <View className="mt-4">
+            <Banner tone="info">{nextLease.status === "ACTIVE" ? "Renewed. The new lease takes over after this one ends." : nextLease.status === "DRAFT" ? "A draft renewal is saved. Send it from the web app." : "Renewal sent. Waiting for the tenant to accept."}</Banner>
+          </View>
+        ) : null}
+        {renewable ? (
+          <View className="mt-4">
+            <Button title={`Renew ${renewable.tenant.name.split(" ")[0]}'s lease`} onPress={() => router.push(`/lease/new?renewFrom=${renewable.id}`)} />
+          </View>
         ) : null}
 
         <View className="mt-4 flex-row gap-3">
