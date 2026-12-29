@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Href } from "expo-router";
 import type { EnquiryDTO, ExpenseDTO, InvoiceListDTO, LeaseDTO, ListingDTO, MaintenanceSummaryDTO, NotificationListDTO, OwnerRentSummaryDTO, PropertyDTO, ScoreDTO } from "@/contracts";
 import { api } from "./api";
+import { currentFirst } from "./leases";
 import { useSession } from "./session";
 
 type Items<T> = { items: T[] };
@@ -12,7 +13,7 @@ function useUserId() {
   return useSession((s) => s.user?.id);
 }
 
-export function useOwnerQuery<T>(key: unknown[], path: string, extra: { refetchInterval?: number; staleTime?: number; enabled?: boolean } = {}) {
+export function useOwnerQuery<T>(key: unknown[], path: string, extra: { refetchInterval?: number; staleTime?: number; enabled?: boolean; select?: (d: T) => T } = {}) {
   const userId = useUserId();
   const { enabled = true, ...rest } = extra;
   return useQuery({ queryKey: [...key, userId], queryFn: () => api<T>(path), enabled: !!userId && enabled, ...rest });
@@ -20,7 +21,7 @@ export function useOwnerQuery<T>(key: unknown[], path: string, extra: { refetchI
 
 export const useProperties = () => useOwnerQuery<Items<PropertyDTO>>(["properties"], "/properties");
 export const useMyListings = () => useOwnerQuery<Items<OwnerListing>>(["listings", "all"], "/listings/mine");
-export const useLeases = () => useOwnerQuery<Items<LeaseDTO>>(["leases"], "/leases");
+export const useLeases = () => useOwnerQuery<Items<LeaseDTO>>(["leases"], "/leases", { select: currentFirst });
 export const useReceivedEnquiries = () => useOwnerQuery<Items<EnquiryDTO>>(["enquiries", "all"], "/enquiries/received");
 export const useRentSummary = () => useOwnerQuery<OwnerRentSummaryDTO>(["invoices", "summary"], "/invoices/summary");
 export const useOpenInvoices = () => useOwnerQuery<InvoiceListDTO>(["invoices", "OPEN"], "/invoices?filter=OPEN&pageSize=100");

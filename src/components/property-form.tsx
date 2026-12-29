@@ -174,7 +174,7 @@ function DetailsStep({ property, onSaved }: { property?: PropertyDTO; onSaved: (
                 accessibilityRole="radio"
                 accessibilityState={{ checked: f.furnishing === v }}
                 onPress={() => set("furnishing", v)}
-                className={`h-11 flex-1 items-center justify-center rounded-xl ${f.furnishing === v ? "bg-card shadow-sm shadow-navy/10" : ""}`}
+                className={`h-11 flex-1 items-center justify-center rounded-xl ${f.furnishing === v ? "bg-card shadow-sm shadow-navy/10" : "bg-soft shadow-none"}`}
               >
                 <Text className={`font-jk-700 text-[15px] ${f.furnishing === v ? "text-fg" : "text-muted"}`}>{FURNISH_SHORT[v]}</Text>
               </Pressable>

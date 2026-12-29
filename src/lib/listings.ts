@@ -90,7 +90,7 @@ export function useListingStatus(id: string) {
 }
 
 /** A lease starts as a draft; sending it hands it to the tenant to accept. Both happen here in one go. */
-export function useSendLease() {
+export function useSendLease(renewFrom?: string) {
   const qc = useQueryClient();
   // If sending fails after the draft was made, a retry updates that draft instead of making a second one.
   const draftId = useRef<string | null>(null);
@@ -100,7 +100,9 @@ export function useSendLease() {
         const { listingId: _l, tenantEmail: _t, enquiryId: _e, ...terms } = input;
         await api<LeaseDTO>(`/leases/${draftId.current}`, { method: "PATCH", json: terms });
       } else {
-        draftId.current = (await api<LeaseDTO>("/leases", { method: "POST", json: input })).id;
+        // A renewal takes the same terms; the server knows the home and tenant from the earlier lease.
+        const { listingId: _l, tenantEmail: _t, enquiryId: _e, ...terms } = input;
+        draftId.current = (await api<LeaseDTO>(renewFrom ? `/leases/${renewFrom}/renew` : "/leases", { method: "POST", json: renewFrom ? terms : input })).id;
       }
       const sent = await api<LeaseDTO>(`/leases/${draftId.current}/send`, { method: "POST" });
       draftId.current = null;

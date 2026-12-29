@@ -246,7 +246,7 @@ export function ListingForm({ property, listing }: { property: PropertyDTO; list
 function ToggleRow({ text, value, onChange, last }: { text: string; value: boolean; onChange: (v: boolean) => void; last?: boolean }) {
   const p = usePalette();
   return (
-    <View className={`flex-row items-center justify-between py-3 ${last ? "" : "border-b border-border"}`}>
+    <View className={`flex-row items-center justify-between py-3 border-border ${last ? "" : "border-b"}`}>
       <Text className="font-jk-600 text-[16px] text-fg">{text}</Text>
       <Switch value={value} onValueChange={onChange} trackColor={{ true: p.primary, false: p.input }} thumbColor="#fff" />
     </View>
