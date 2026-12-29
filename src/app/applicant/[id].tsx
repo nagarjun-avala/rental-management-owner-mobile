@@ -1,6 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
-import { BadgeCheck, Bookmark, BookmarkCheck, ChevronLeft, FilePlus, Mail, Phone, Star, TrendingUp } from "lucide-react-native";
+import { BadgeCheck, Bookmark, BookmarkCheck, ChevronLeft, FilePlus, Mail, MessageCircle, Phone, Star, TrendingUp } from "lucide-react-native";
+import { useOpenConversation } from "@/lib/messages";
 import type { ReactNode } from "react";
 import { Linking, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -22,6 +23,7 @@ export default function Applicant() {
   const { enquiry: e, error, isLoading } = useEnquiry(id);
   const score = useApplicantScore(id, !!e?.scoreShared);
   const setStatus = useSetEnquiryStatus();
+  const chat = useOpenConversation();
 
   if (!e) return <Loading error={error?.message ?? (!isLoading ? "This enquiry isn't in your list any more." : undefined)} />;
   const open = e.status !== "REJECTED" && e.status !== "CLOSED";
@@ -96,6 +98,7 @@ export default function Applicant() {
             <Banner>{`${e.offerKind === "HIGHER_DEPOSIT" ? "Offers a higher deposit" : "Offers a guarantor"}${e.offerNote ? `: ${e.offerNote}` : ""}`}</Banner>
           ) : null}
           <View className="flex-row gap-2.5">
+            <Button variant="secondary" icon={MessageCircle} title="Message" loading={chat.isPending} onPress={() => chat.mutate(e.fromUser.id)} className="flex-1" />
             <Button variant="secondary" icon={Mail} title="Email" onPress={() => Linking.openURL(`mailto:${e.fromUser.email}`)} className="flex-1" />
             {e.phone ? <Button variant="secondary" icon={Phone} title="Call" onPress={() => Linking.openURL(`tel:${e.phone}`)} className="flex-1" /> : null}
           </View>
