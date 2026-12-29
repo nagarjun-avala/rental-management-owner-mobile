@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { InvoiceDTO, InvoiceFilter, InvoiceListDTO, PaymentDTO, RentUpiDTO } from "@/contracts";
+import { fyOf, type InvoiceDTO, type InvoiceFilter, type InvoiceListDTO, type OwnerIncomeReportDTO, type PaymentDTO, type RentUpiDTO } from "@/contracts";
 import { api } from "./api";
 import { useOwnerQuery } from "./queries";
 
@@ -37,3 +37,16 @@ export const methodLabel = (m: string | null) => ({ UPI: "UPI", BANK_TRANSFER: "
 
 /** "4021 8830 7781": UTRs are easier to compare with a bank app in groups of four. */
 export const groupRef = (r: string) => (/^\d{8,}$/.test(r) ? r.replace(/(\d{4})(?=\d)/g, "$1 ") : r);
+
+/** Every invoice of one lease (the tenant's rent months on Tenants). */
+export const useLeaseInvoices = (leaseId?: string) =>
+  useOwnerQuery<InvoiceListDTO>(["invoices", "lease", leaseId], `/invoices?filter=ALL&leaseId=${leaseId}&pageSize=100`, { enabled: !!leaseId });
+
+/** Today's financial year in India (FY 2026 = Apr 2026 to Mar 2027), by Indian time. */
+export const currentFy = () => fyOf(new Date(Date.now() + 330 * 60_000));
+
+/** Income statement per property for a financial year. */
+export const useIncomeReport = (fy: number, propertyId: string) =>
+  useOwnerQuery<OwnerIncomeReportDTO>(["income-report", fy, propertyId], `/reports/income?${incomeQuery(fy, propertyId)}`);
+
+export const incomeQuery = (fy: number, propertyId: string) => new URLSearchParams({ fy: String(fy), ...(propertyId ? { propertyId } : {}) }).toString();
