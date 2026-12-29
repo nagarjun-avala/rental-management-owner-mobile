@@ -82,6 +82,10 @@ export default function RootLayout() {
                   <Stack.Screen name="reviews" />
                   <Stack.Screen name="upi" />
                   <Stack.Screen name="vendors" />
+                  <Stack.Screen name="settings" />
+                  <Stack.Screen name="reports" />
+                  <Stack.Screen name="tenants" />
+                  <Stack.Screen name="tenant/[leaseId]" />
                 </Stack.Protected>
                 <Stack.Protected guard={status !== "signedIn"}>
                   <Stack.Screen name="(auth)" />

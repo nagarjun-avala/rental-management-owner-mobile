@@ -1,6 +1,6 @@
 import { router, type Href } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { BadgeCheck, Bell, ChartColumn, ChevronRight, CircleCheck, Landmark, Lock, LogOut, Settings, ShieldCheck, Smartphone, Star, Users, type LucideIcon } from "lucide-react-native";
+import { BadgeCheck, Bell, ChartColumn, ChevronRight, CircleCheck, Landmark, Lock, LogOut, Settings, ShieldCheck, Smartphone, Star, UserRound, Users, Wrench, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { BADGE_LABELS } from "@/contracts";
@@ -9,8 +9,9 @@ import { TabHeader } from "@/components/tab-header";
 import { Card, IconButton, Screen } from "@/components/ui";
 import { useKyc, useMyReviews, usePayoutAccount } from "@/lib/account";
 import { logout } from "@/lib/api";
+import { isUpcoming } from "@/lib/leases";
 import { WEB_URL } from "@/lib/config";
-import { useMyScore, useNotifications } from "@/lib/queries";
+import { useLeases, useMyScore, useNotifications } from "@/lib/queries";
 import { useRentUpi } from "@/lib/rent";
 import { useVendors } from "@/lib/repairs";
 import { useSession } from "@/lib/session";
@@ -34,6 +35,7 @@ export default function Me() {
   const vendors = (useVendors().data?.items ?? []).filter((v) => !v.archived).length;
   const toWrite = useMyReviews().data?.pending.length ?? 0;
   const unread = useNotifications().data?.unread ?? 0;
+  const tenants = (useLeases().data?.items ?? []).filter((l) => (l.status === "ACTIVE" || l.status === "NOTICE") && !isUpcoming(l)).length;
   const [signingOut, setSigningOut] = useState(false);
 
   const steps = kyc?.steps ?? [];
@@ -43,15 +45,17 @@ export default function Me() {
   const owner: RowItem[] = [
     { icon: Smartphone, label: "UPI ID for rent", hint: upi ? (upi.upiId ?? "Add") : undefined, go: "/upi" },
     { icon: Landmark, label: "Bank account", hint: bank ? `${bank.ifsc.slice(0, 4)} ••${bank.bankAccountLast4}` : undefined, go: { web: "/rent" } },
-    { icon: Users, label: "Repair vendors", hint: vendors ? String(vendors) : undefined, go: "/vendors" },
+    { icon: Users, label: "Tenants", hint: tenants ? String(tenants) : undefined, go: "/tenants" },
+    { icon: Wrench, label: "Repair vendors", hint: vendors ? String(vendors) : undefined, go: "/vendors" },
     { icon: Star, label: "Reviews", hint: toWrite ? `${toWrite} to write` : undefined, go: "/reviews" },
-    { icon: ChartColumn, label: "Reports and tax", hint: financialYear(), go: { web: "/reports" } },
+    { icon: ChartColumn, label: "Reports and tax", hint: financialYear(), go: "/reports" },
     { icon: BadgeCheck, label: "Verification", hint: steps.length ? (done === steps.length ? "Done" : `${done} of ${steps.length}`) : undefined, go: "/verification" },
   ];
   const account: RowItem[] = [
     { icon: ShieldCheck, label: "HomeTrust score", hint: score ? String(score.score) : undefined, go: "/hometrust" },
     { icon: Bell, label: "Notifications", hint: unread ? `${unread} new` : undefined, go: "/notifications" },
-    { icon: Lock, label: "Privacy and consents", go: { web: "/settings/privacy" } },
+    { icon: UserRound, label: "Profile and password", go: "/settings" },
+    { icon: Lock, label: "Privacy and your data", go: "/settings/privacy" },
   ];
 
   const open = (go: RowItem["go"]) => (typeof go === "object" && "web" in go ? WebBrowser.openBrowserAsync(`${WEB_URL}${go.web}`) : router.push(go));
@@ -73,7 +77,7 @@ export default function Me() {
   return (
     <Screen>
       <ScrollView contentContainerClassName="px-5 pb-8">
-        <TabHeader title="Me" right={<IconButton icon={Settings} label="Profile and password" onPress={() => open({ web: "/settings/profile" })} />} />
+        <TabHeader title="Me" right={<IconButton icon={Settings} label="Settings" onPress={() => router.push("/settings")} />} />
         <Pressable accessibilityRole="button" accessibilityLabel="My HomeTrust" onPress={() => router.push("/hometrust")} className="active:opacity-90">
           <Card className="flex-row items-center gap-4 p-5">
             <Avatar name={user?.name ?? ""} size={60} />
@@ -126,7 +130,7 @@ export default function Me() {
             <Text className="flex-1 font-jk-600 text-[16px] text-bad">{signingOut ? "Signing out…" : "Sign out"}</Text>
           </Pressable>
         </Card>
-        <Text className="mx-1 mt-4 font-jk-500 text-[12px] text-muted">Bank account, reports, profile and privacy open the HomeLedger Owner website.</Text>
+        <Text className="mx-1 mt-4 font-jk-500 text-[12px] text-muted">Bank account opens the HomeLedger Owner website.</Text>
       </ScrollView>
     </Screen>
   );
