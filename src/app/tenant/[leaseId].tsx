@@ -1,7 +1,8 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { FileText, Mail, Plus, RefreshCw, Star } from "lucide-react-native";
+import { FileText, Mail, MessageCircle, Plus, RefreshCw, Star } from "lucide-react-native";
+import { useOpenConversation } from "@/lib/messages";
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { formatINR, type InvoiceDTO, type LeaseDTO } from "@/contracts";
 import { Avatar } from "@/components/avatar";
@@ -44,6 +45,7 @@ function Detail({ l, refresh, refreshing }: { l: LeaseDTO; refresh: () => void; 
   const p = usePalette();
   const active = l.status === "ACTIVE" || l.status === "NOTICE";
   const score = useTenantScore(l.id, active);
+  const chat = useOpenConversation();
   const invoices = useLeaseInvoices(l.id);
   const items = invoices.data?.items ?? [];
   const months = items
@@ -158,6 +160,7 @@ function Detail({ l, refresh, refreshing }: { l: LeaseDTO; refresh: () => void; 
         </Card>
 
         <View className="flex-row gap-3">
+          <Button variant="secondary" size="sm" icon={MessageCircle} title="Message" loading={chat.isPending} onPress={() => chat.mutate(l.tenant.id)} className="flex-1" />
           <Button variant="secondary" size="sm" icon={Mail} title="Email" onPress={() => Linking.openURL(`mailto:${l.tenant.email}`)} className="flex-1" />
           <Button variant="secondary" size="sm" icon={Star} title="Ratings" onPress={() => router.push("/reviews")} className="flex-1" />
         </View>

@@ -54,6 +54,9 @@ export function usePortfolioCounts() {
 export function noticeHref(link: string | null): Href | null {
   if (!link) return null;
   const path = link.split(/[?#]/)[0];
+  const chat = path.match(/^\/messages\/([^/]+)$/);
+  if (chat) return `/messages/${chat[1]}`;
+  if (path.startsWith("/messages")) return "/messages";
   const bill = link.match(/[?&]bill=([^&#]+)/);
   if (path.startsWith("/maintenance") && bill) return `/bill/${bill[1]}`;
   const ticket = path.match(/^\/maintenance\/([^/]+)$/);

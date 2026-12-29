@@ -1,6 +1,6 @@
 import { router, type Href } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { BadgeCheck, Bell, ChartColumn, ChevronRight, CircleCheck, Landmark, Lock, LogOut, Settings, ShieldCheck, Smartphone, Star, UserRound, Users, Wrench, type LucideIcon } from "lucide-react-native";
+import { BadgeCheck, Bell, ChartColumn, ChevronRight, CircleCheck, Landmark, Lock, LogOut, MessagesSquare, Settings, ShieldCheck, Smartphone, Star, UserRound, Users, Wrench, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { BADGE_LABELS } from "@/contracts";
@@ -10,6 +10,7 @@ import { Card, IconButton, Screen } from "@/components/ui";
 import { useKyc, useMyReviews, usePayoutAccount } from "@/lib/account";
 import { logout } from "@/lib/api";
 import { isUpcoming } from "@/lib/leases";
+import { useUnreadMessages } from "@/lib/messages";
 import { WEB_URL } from "@/lib/config";
 import { useLeases, useMyScore, useNotifications } from "@/lib/queries";
 import { useRentUpi } from "@/lib/rent";
@@ -35,6 +36,7 @@ export default function Me() {
   const vendors = (useVendors().data?.items ?? []).filter((v) => !v.archived).length;
   const toWrite = useMyReviews().data?.pending.length ?? 0;
   const unread = useNotifications().data?.unread ?? 0;
+  const unreadMessages = useUnreadMessages().data?.count ?? 0;
   const tenants = (useLeases().data?.items ?? []).filter((l) => (l.status === "ACTIVE" || l.status === "NOTICE") && !isUpcoming(l)).length;
   const [signingOut, setSigningOut] = useState(false);
 
@@ -45,6 +47,7 @@ export default function Me() {
   const owner: RowItem[] = [
     { icon: Smartphone, label: "UPI ID for rent", hint: upi ? (upi.upiId ?? "Add") : undefined, go: "/upi" },
     { icon: Landmark, label: "Bank account", hint: bank ? `${bank.ifsc.slice(0, 4)} ••${bank.bankAccountLast4}` : undefined, go: { web: "/rent" } },
+    { icon: MessagesSquare, label: "Messages", hint: unreadMessages ? `${unreadMessages} new` : undefined, go: "/messages" },
     { icon: Users, label: "Tenants", hint: tenants ? String(tenants) : undefined, go: "/tenants" },
     { icon: Wrench, label: "Repair vendors", hint: vendors ? String(vendors) : undefined, go: "/vendors" },
     { icon: Star, label: "Reviews", hint: toWrite ? `${toWrite} to write` : undefined, go: "/reviews" },
