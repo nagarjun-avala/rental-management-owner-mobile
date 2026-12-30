@@ -54,7 +54,13 @@
           "cameraPermission": "HomeLedger Owner uses the camera to photograph your homes and receipts."
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "HomeLedger uses your location to pin your property on the map."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

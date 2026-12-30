@@ -6,6 +6,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FURNISHING, label, PROPERTY_TYPES, propertyInputSchema, type Furnishing, type PropertyDTO, type PropertyType } from "@/contracts";
 import { Chip, Field, Input, Stepper } from "@/components/form";
+import { PinPicker, type Pin } from "@/components/pin-picker";
 import { Banner, Button, IconButton, Screen } from "@/components/ui";
 import { ApiError, offlineMessage } from "@/lib/api";
 import { reachableUrl } from "@/lib/config";
@@ -38,6 +39,7 @@ type Form = {
   state: string;
   pincode: string;
   amenities: string[];
+  pin: Pin | null;
 };
 
 function initial(p?: PropertyDTO): Form {
@@ -54,6 +56,7 @@ function initial(p?: PropertyDTO): Form {
     state: p?.state ?? "",
     pincode: p?.pincode ?? "",
     amenities: p?.amenities ?? [],
+    pin: p?.latitude != null && p?.longitude != null ? { latitude: p.latitude, longitude: p.longitude } : null,
   };
 }
 
@@ -93,6 +96,8 @@ function DetailsStep({ property, onSaved }: { property?: PropertyDTO; onSaved: (
   const [f, setF] = useState<Form>(() => initial(property));
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const save = useSaveProperty();
+  const hadPin = property?.latitude != null && property?.longitude != null;
+  const [touchingMap, setTouchingMap] = useState(false);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setF((x) => ({ ...x, [k]: v }));
     if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
@@ -112,6 +117,9 @@ function DetailsStep({ property, onSaved }: { property?: PropertyDTO; onSaved: (
       state: f.state,
       pincode: f.pincode.trim(),
       amenities: f.amenities,
+      // No pin: leave it out on a new property; null removes the old one on an edit.
+      latitude: f.pin ? f.pin.latitude : hadPin ? null : undefined,
+      longitude: f.pin ? f.pin.longitude : hadPin ? null : undefined,
     };
     const r = propertyInputSchema.safeParse(input);
     if (!r.success) {
@@ -140,7 +148,7 @@ function DetailsStep({ property, onSaved }: { property?: PropertyDTO; onSaved: (
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
-      <ScrollView contentContainerClassName="gap-5 px-5 pb-8 pt-3" keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerClassName="gap-5 px-5 pb-8 pt-3" keyboardShouldPersistTaps="handled" scrollEnabled={!touchingMap}>
         {errors.form ? <Banner tone="bad">{errors.form}</Banner> : null}
         <Field label="Property name" error={errors.title}>
           <Input value={f.title} onChangeText={(v) => set("title", v)} placeholder="e.g. Maple Court 4B" error={!!errors.title} />
@@ -201,6 +209,8 @@ function DetailsStep({ property, onSaved }: { property?: PropertyDTO; onSaved: (
         <Field label="Full address" error={errors.addressLine1} hint="Only shown to your tenant after a lease is signed.">
           <Input value={f.addressLine1} onChangeText={(v) => set("addressLine1", v)} placeholder="Flat, building, street" error={!!errors.addressLine1} />
         </Field>
+
+        <PinPicker pin={f.pin} onChange={(v) => set("pin", v)} city={f.city} onTouching={setTouchingMap} />
 
         <Field label="Amenities">
           <View className="flex-row flex-wrap gap-2">
