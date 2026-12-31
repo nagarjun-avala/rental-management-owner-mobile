@@ -1,6 +1,6 @@
 import { router, type Href } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { BadgeCheck, Bell, ChartColumn, ChevronRight, CircleCheck, Landmark, Lock, LogOut, MessagesSquare, Settings, ShieldCheck, Smartphone, Star, UserRound, Users, Wrench, type LucideIcon } from "lucide-react-native";
+import { BadgeCheck, Bell, ChartColumn, ChevronRight, CircleCheck, Landmark, Lock, LogOut, MessagesSquare, ReceiptText, Settings, ShieldCheck, Smartphone, Star, UserRound, Users, Wrench, type LucideIcon } from "lucide-react-native";
 import { useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { BADGE_LABELS } from "@/contracts";
@@ -51,6 +51,7 @@ export default function Me() {
     { icon: Users, label: "Tenants", hint: tenants ? String(tenants) : undefined, go: "/tenants" },
     { icon: Wrench, label: "Repair vendors", hint: vendors ? String(vendors) : undefined, go: "/vendors" },
     { icon: Star, label: "Reviews", hint: toWrite ? `${toWrite} to write` : undefined, go: "/reviews" },
+    { icon: ReceiptText, label: "Home expenses", go: "/expenses" },
     { icon: ChartColumn, label: "Reports and tax", hint: financialYear(), go: "/reports" },
     { icon: BadgeCheck, label: "Verification", hint: steps.length ? (done === steps.length ? "Done" : `${done} of ${steps.length}`) : undefined, go: "/verification" },
   ];
