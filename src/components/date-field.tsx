@@ -14,7 +14,7 @@ const parse = (s: string) => {
 export const dayLabel = (s: string) => parse(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 /** A field that shows a date and opens a small month calendar to pick another. Value is YYYY-MM-DD. */
-export function DateField({ value, onChange, min, error }: { value: string; onChange: (v: string) => void; min?: string; error?: boolean }) {
+export function DateField({ value, onChange, min, max, error }: { value: string; onChange: (v: string) => void; min?: string; max?: string; error?: boolean }) {
   const p = usePalette();
   const [open, setOpen] = useState(false);
   return (
@@ -34,6 +34,7 @@ export function DateField({ value, onChange, min, error }: { value: string; onCh
             <Calendar
               value={value}
               min={min}
+              max={max}
               onPick={(v) => {
                 onChange(v);
                 setOpen(false);
@@ -46,7 +47,7 @@ export function DateField({ value, onChange, min, error }: { value: string; onCh
   );
 }
 
-function Calendar({ value, min, onPick }: { value: string; min?: string; onPick: (v: string) => void }) {
+function Calendar({ value, min, max, onPick }: { value: string; min?: string; max?: string; onPick: (v: string) => void }) {
   const p = usePalette();
   const [month, setMonth] = useState(() => {
     const d = parse(value);
@@ -79,7 +80,7 @@ function Calendar({ value, min, onPick }: { value: string; min?: string; onPick:
         {cells.map((d, i) => {
           if (!d) return <View key={i} style={{ width: `${100 / 7}%` }} className="h-10" />;
           const iso = isoDay(new Date(month.getFullYear(), month.getMonth(), d));
-          const off = !!min && iso < min;
+          const off = (!!min && iso < min) || (!!max && iso > max);
           const on = iso === value;
           return (
             <Pressable key={i} disabled={off} onPress={() => onPick(iso)} style={{ width: `${100 / 7}%` }} className="h-10 items-center justify-center">

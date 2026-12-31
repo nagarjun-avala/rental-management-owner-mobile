@@ -7,6 +7,7 @@ import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native"
 import { formatINR, type EnquiryDTO, type ExpenseDTO, type InvoiceDTO, type LeaseDTO } from "@/contracts";
 import { Avatar } from "@/components/avatar";
 import { Skeleton } from "@/components/skeleton";
+import { useUnreadMessages } from "@/lib/messages";
 import { Card, IconButton, Screen } from "@/components/ui";
 import { shortDate } from "@/lib/format";
 import {
@@ -35,6 +36,7 @@ export default function Home() {
   const p = usePalette();
   const user = useSession((s) => s.user);
   const unread = useNotifications().data?.unread ?? 0;
+  const unreadMessages = useUnreadMessages().data?.count ?? 0;
   const portfolio = usePortfolioCounts();
   const summary = useRentSummary();
   const open = useOpenInvoices();
@@ -67,6 +69,7 @@ export default function Home() {
             </Text>
           </View>
           <View className="flex-row items-center gap-3">
+            <IconButton icon={MessageCircle} label={unreadMessages ? `Messages, ${unreadMessages} unread` : "Messages"} dot={unreadMessages > 0} onPress={() => router.push("/messages")} />
             <IconButton icon={Bell} label="Notifications" dot={unread > 0} onPress={() => router.push("/notifications")} />
             <Pressable accessibilityRole="button" accessibilityLabel="Me" onPress={() => router.navigate("/me")}>
               <Avatar name={user?.name ?? ""} />

@@ -46,7 +46,7 @@ export const useLeaseInvoices = (leaseId?: string) =>
 export const currentFy = () => fyOf(new Date(Date.now() + 330 * 60_000));
 
 /** Income statement per property for a financial year. */
-export const useIncomeReport = (fy: number, propertyId: string) =>
-  useOwnerQuery<OwnerIncomeReportDTO>(["income-report", fy, propertyId], `/reports/income?${incomeQuery(fy, propertyId)}`);
+export const useIncomeReport = (fy: number, propertyId: string, enabled = true) =>
+  useOwnerQuery<OwnerIncomeReportDTO>(["income-report", fy, propertyId], `/reports/income?${incomeQuery(fy, propertyId)}`, { enabled });
 
 export const incomeQuery = (fy: number, propertyId: string) => new URLSearchParams({ fy: String(fy), ...(propertyId ? { propertyId } : {}) }).toString();
