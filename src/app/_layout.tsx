@@ -86,6 +86,8 @@ export default function RootLayout() {
                   <Stack.Screen name="vendors" />
                   <Stack.Screen name="settings" />
                   <Stack.Screen name="reports" />
+                  <Stack.Screen name="expenses" />
+                  <Stack.Screen name="expense/[id]" />
                   <Stack.Screen name="tenants" />
                   <Stack.Screen name="tenant/[leaseId]" />
                 </Stack.Protected>

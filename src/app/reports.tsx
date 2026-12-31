@@ -3,7 +3,8 @@ import { useState } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { fyLabel, formatINR, type OwnerIncomeRow } from "@/contracts";
 import { BackHeader } from "@/components/back-header";
-import { Chip } from "@/components/form";
+import { Chip, Segmented } from "@/components/form";
+import { ProfitBody } from "@/components/profit-report";
 import { Skeleton } from "@/components/skeleton";
 import { Banner, Button, Card, Screen } from "@/components/ui";
 import { saveDocument } from "@/lib/files";
@@ -18,8 +19,9 @@ export default function Reports() {
   const now = currentFy();
   const [fy, setFy] = useState(now);
   const [propertyId, setPropertyId] = useState("");
+  const [view, setView] = useState<"profit" | "income">("profit");
   const properties = useProperties().data?.items ?? [];
-  const q = useIncomeReport(fy, propertyId);
+  const q = useIncomeReport(fy, propertyId, view === "income");
   const r = q.data;
   const [busy, setBusy] = useState<"csv" | "pdf" | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -40,9 +42,18 @@ export default function Reports() {
     <Screen>
       <BackHeader title="Reports and tax" />
       <ScrollView contentContainerClassName="gap-4 px-5 pb-8" refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} />}>
+        <Segmented
+          options={[
+            ["profit", "Profit"],
+            ["income", "Income statement"],
+          ]}
+          value={view}
+          onChange={setView}
+        />
         <Text className="font-jk-500 text-[14px] leading-[21px] text-muted">
-          Rent billed and received per home for a financial year (April to March), with repair credits, late fees, deposit deductions and vacant days. Handy for your ITR and
-          your CA.
+          {view === "profit"
+            ? "Rent you received against what you spent on your homes (property tax, society fees, repairs...) for a financial year (April to March)."
+            : `Rent billed and received per home for a financial year (April to March), with repair credits, late fees, deposit deductions and vacant days. Handy for your ITR and your CA.`}
         </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
           {[now, now - 1, now - 2].map((y) => (
@@ -58,8 +69,9 @@ export default function Reports() {
           </ScrollView>
         ) : null}
 
-        {q.error ? <Banner tone="bad">{q.error.message}</Banner> : null}
-        {!r ? (
+        {view === "profit" ? <ProfitBody fy={fy} propertyId={propertyId} /> : null}
+        {view === "income" && q.error ? <Banner tone="bad">{q.error.message}</Banner> : null}
+        {view === "profit" ? null : !r ? (
           q.isLoading ? (
             <Skeleton className="h-96 rounded-card" />
           ) : null
