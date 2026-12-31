@@ -22,6 +22,7 @@ import {
   useRentSummary,
 } from "@/lib/queries";
 import { useSession } from "@/lib/session";
+import { NewYear2027 } from "@/components/new-year-2027";
 import { usePalette } from "@/theme/colors";
 
 const DAY = 86_400_000;
@@ -76,6 +77,8 @@ export default function Home() {
             </Pressable>
           </View>
         </View>
+
+        <NewYear2027 message="Here’s to a smooth year for you, your homes and your tenants." />
 
         {summary.isLoading || portfolio.isLoading ? (
           <Skeleton className="h-60 rounded-hero" />
