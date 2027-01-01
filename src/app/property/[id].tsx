@@ -134,8 +134,8 @@ export default function PropertyScreen() {
               {invite.name || invite.email || `+91 ${invite.phone}`} · {formatINR(invite.rentPaise)} a month. The lease reaches them once they sign up from your link.
             </Text>
             <View className="flex-row gap-3">
-              <Button className="flex-1" variant="secondary" title="Cancel" loading={cancelInvite.isPending} onPress={() => cancelInvite.mutate(invite.id)} />
-              {invite.url ? <Button className="flex-[1.6]" title="Share link" onPress={() => shareInvite(invite)} /> : null}
+              <Button className="shrink grow" variant="secondary" title="Cancel" loading={cancelInvite.isPending} onPress={() => cancelInvite.mutate(invite.id)} />
+              {invite.url ? <Button className="shrink grow" title="Share link" onPress={() => shareInvite(invite)} /> : null}
             </View>
             {cancelInvite.error ? <Banner tone="bad">{cancelInvite.error.message}</Banner> : null}
           </Card>

@@ -329,8 +329,8 @@ function VisitSheet({ open, t, busy, error, onClose, onBook }: { open: boolean; 
       ) : null}
       {error ? <Banner tone="bad">{error}</Banner> : null}
       <View className="flex-row gap-3">
-        <Button variant="secondary" title="Cancel" onPress={onClose} className="flex-1" />
-        <Button title={`Book ${shortDate(visit.day)}, ${slotLabel(visit.hour)}`} loading={busy} disabled={isPast(at)} onPress={() => onBook(at.toISOString(), vendorId)} className="flex-[1.6]" />
+        <Button variant="secondary" title="Cancel" onPress={onClose} className="shrink grow" />
+        <Button title={`Book ${shortDate(visit.day)}, ${slotLabel(visit.hour)}`} loading={busy} disabled={isPast(at)} onPress={() => onBook(at.toISOString(), vendorId)} className="shrink grow" />
       </View>
     </Sheet>
   );
@@ -354,8 +354,8 @@ function FixedSheet({ open, tenant, busy, error, onClose, onFixed }: { open: boo
       />
       {error ? <Banner tone="bad">{error}</Banner> : null}
       <View className="flex-row gap-3">
-        <Button variant="secondary" title="Cancel" onPress={onClose} className="flex-1" />
-        <Button icon={CircleCheck} title="Mark fixed" loading={busy} onPress={() => onFixed(note.trim())} className="flex-[1.6]" />
+        <Button variant="secondary" title="Cancel" onPress={onClose} className="shrink grow" />
+        <Button icon={CircleCheck} title="Mark fixed" loading={busy} onPress={() => onFixed(note.trim())} className="shrink grow" />
       </View>
     </Sheet>
   );

@@ -106,8 +106,8 @@ export default function Applicant() {
       </ScrollView>
       {open ? (
         <View className="flex-row gap-3 border-t border-border bg-bg px-5 pt-3" style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
-          <Button variant="secondary" title="Decline" loading={setStatus.isPending && setStatus.variables?.status === "REJECTED"} onPress={() => setStatus.mutate({ id: e.id, status: "REJECTED" })} className="flex-1" />
-          {rent ? <Button icon={FilePlus} title="Approve and draft lease" onPress={() => router.push(`/lease/new?enquiryId=${e.id}`)} className="flex-[2.6]" /> : null}
+          <Button variant="secondary" title="Decline" loading={setStatus.isPending && setStatus.variables?.status === "REJECTED"} onPress={() => setStatus.mutate({ id: e.id, status: "REJECTED" })} className="shrink grow" />
+          {rent ? <Button icon={FilePlus} title="Approve and draft lease" onPress={() => router.push(`/lease/new?enquiryId=${e.id}`)} className="shrink grow" /> : null}
         </View>
       ) : null}
     </Screen>

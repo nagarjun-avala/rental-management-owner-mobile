@@ -44,16 +44,24 @@ type ButtonProps = Omit<PressableProps, "children"> & {
 export function Button({ title, variant = "primary", icon: Icon, loading, disabled, className, size = "md", ...props }: ButtonProps) {
   const p = usePalette();
   const off = disabled || loading;
+  // Label stays in the layout while loading so the button keeps its width; long labels shrink to one line instead of wrapping.
   const content = (
     <View className={cx("flex-row items-center justify-center", size === "sm" ? "h-12 gap-1.5 px-3" : "h-14 gap-2.5 px-5")}>
+      {Icon ? <Icon size={size === "sm" ? 18 : 20} color={variant === "primary" ? "#fff" : p.fg} style={{ opacity: loading ? 0 : 1 }} /> : null}
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+        style={{ opacity: loading ? 0 : 1 }}
+        className={cx("shrink font-jk-700", size === "sm" ? "text-[15px]" : "text-[16px]", variant === "primary" ? "text-white" : "text-fg")}
+      >
+        {title}
+      </Text>
       {loading ? (
-        <ActivityIndicator color={variant === "primary" ? "#fff" : p.fg} />
-      ) : (
-        <>
-          {Icon ? <Icon size={size === "sm" ? 18 : 20} color={variant === "primary" ? "#fff" : p.fg} /> : null}
-          <Text numberOfLines={size === "sm" ? 1 : undefined} className={cx("font-jk-700", size === "sm" ? "text-[15px]" : "text-[16px]", variant === "primary" ? "text-white" : "text-fg")}>{title}</Text>
-        </>
-      )}
+        <View className="absolute inset-0 items-center justify-center">
+          <ActivityIndicator color={variant === "primary" ? "#fff" : p.fg} />
+        </View>
+      ) : null}
     </View>
   );
   return (

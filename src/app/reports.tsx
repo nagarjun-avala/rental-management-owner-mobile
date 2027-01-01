@@ -95,8 +95,8 @@ export default function Reports() {
 
             {fileError ? <Banner tone="bad">{fileError}</Banner> : null}
             <View className="flex-row gap-3">
-              <Button variant="secondary" size="sm" icon={FileSpreadsheet} title="CSV" loading={busy === "csv"} disabled={!!busy} onPress={() => download("csv")} className="flex-1" />
-              <Button size="sm" icon={FileText} title="PDF statement" loading={busy === "pdf"} disabled={!!busy} onPress={() => download("pdf")} className="flex-[1.6]" />
+              <Button variant="secondary" size="sm" icon={FileSpreadsheet} title="CSV" loading={busy === "csv"} disabled={!!busy} onPress={() => download("csv")} className="shrink grow" />
+              <Button size="sm" icon={FileText} title="PDF statement" loading={busy === "pdf"} disabled={!!busy} onPress={() => download("pdf")} className="shrink grow" />
             </View>
             <Text className="mx-1 font-jk-500 text-[12px] leading-[18px] text-muted">
               Deposits are not income and are left out. Your tenants download monthly rent receipts and an annual rent statement for HRA from their app. Your verified PAN

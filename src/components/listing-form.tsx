@@ -229,11 +229,11 @@ export function ListingForm({ property, listing }: { property: PropertyDTO; list
         {!locked ? (
           <View className="flex-row gap-3 border-t border-border bg-bg px-5 pt-3" style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
             {live ? (
-              <Button title="Save changes" loading={save.isPending} onPress={() => submit(false)} className="flex-1" />
+              <Button title="Save changes" loading={save.isPending} onPress={() => submit(false)} className="shrink grow" />
             ) : (
               <>
-                <Button variant="secondary" title="Save draft" disabled={save.isPending} onPress={() => submit(false)} className="flex-1" />
-                <Button title="Publish listing" loading={save.isPending} onPress={() => submit(true)} className="flex-[1.4]" />
+                <Button variant="secondary" title="Save draft" disabled={save.isPending} onPress={() => submit(false)} className="shrink grow" />
+                <Button title="Publish listing" loading={save.isPending} onPress={() => submit(true)} className="shrink grow" />
               </>
             )}
           </View>

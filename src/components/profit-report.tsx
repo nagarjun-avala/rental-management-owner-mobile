@@ -123,8 +123,8 @@ export function ProfitBody({ fy, propertyId }: { fy: number; propertyId: string 
 
       {fileError ? <Banner tone="bad">{fileError}</Banner> : null}
       <View className="flex-row gap-3">
-        <Button variant="secondary" size="sm" icon={FileSpreadsheet} title="CSV" loading={busy === "csv"} disabled={!!busy} onPress={() => download("csv")} className="flex-1" />
-        <Button size="sm" icon={FileText} title="PDF report" loading={busy === "pdf"} disabled={!!busy} onPress={() => download("pdf")} className="flex-[1.6]" />
+        <Button variant="secondary" size="sm" icon={FileSpreadsheet} title="CSV" loading={busy === "csv"} disabled={!!busy} onPress={() => download("csv")} className="shrink grow" />
+        <Button size="sm" icon={FileText} title="PDF report" loading={busy === "pdf"} disabled={!!busy} onPress={() => download("pdf")} className="shrink grow" />
       </View>
       <Text className="mx-1 font-jk-500 text-[12px] leading-[18px] text-muted">
         Income is rent-invoice payments received plus deposit deductions kept; deposits are not income. The 30% deduction covers repairs and upkeep. Not tax advice.
