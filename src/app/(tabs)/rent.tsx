@@ -154,8 +154,8 @@ function WaitingCard({ invoice: i, payment: pay }: PendingPayment) {
         <Text className="font-jk-800 text-[17px] text-fg">{formatINR(pay.amountPaise)}</Text>
       </View>
       <View className="mt-4 flex-row gap-3">
-        <Button size="sm" variant="secondary" title="Not received" onPress={() => setRejecting(true)} className="flex-1" />
-        <Button size="sm" title="Check and confirm" onPress={() => router.push(`/payment/${pay.id}?invoiceId=${i.id}`)} className="flex-[1.35]" />
+        <Button size="sm" variant="secondary" title="Not received" onPress={() => setRejecting(true)} className="shrink grow" />
+        <Button size="sm" title="Check and confirm" onPress={() => router.push(`/payment/${pay.id}?invoiceId=${i.id}`)} className="shrink grow" />
       </View>
       <RejectSheet
         open={rejecting}

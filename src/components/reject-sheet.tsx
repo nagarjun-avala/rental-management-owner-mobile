@@ -43,8 +43,8 @@ export function RejectSheet({
           <Input value={reason} onChangeText={setReason} placeholder="Or write a reason" maxLength={300} accessibilityLabel="Reason" />
           {error ? <Banner tone="bad">{error}</Banner> : null}
           <View className="flex-row gap-3">
-            <Button variant="secondary" title="Cancel" onPress={onClose} className="flex-1" />
-            <Button title="Mark not received" disabled={!ok} loading={busy} onPress={() => onReject(reason.trim())} className="flex-[1.6]" />
+            <Button variant="secondary" title="Cancel" onPress={onClose} className="shrink grow" />
+            <Button title="Mark not received" disabled={!ok} loading={busy} onPress={() => onReject(reason.trim())} className="shrink grow" />
           </View>
         </View>
       </KeyboardAvoidingView>

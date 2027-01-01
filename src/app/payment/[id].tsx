@@ -104,16 +104,18 @@ function Body({ i, pay }: { i: InvoiceDTO; pay: PaymentDTO }) {
             accessibilityRole="button"
             onPress={() => setRejecting(true)}
             disabled={decide.isPending}
-            className="h-14 flex-1 items-center justify-center rounded-2xl border border-border bg-card active:opacity-85"
+            className="h-14 shrink grow items-center justify-center rounded-2xl border border-border bg-card px-5 active:opacity-85"
           >
-            <Text className="font-jk-700 text-[16px] text-bad">Not received</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="font-jk-700 text-[16px] text-bad">
+              Not received
+            </Text>
           </Pressable>
           <Button
             icon={Check}
             title="It's in my bank"
             loading={decide.isPending && decide.variables?.action === "confirm"}
             onPress={() => decide.mutate({ id: pay.id, action: "confirm" }, { onSuccess: back })}
-            className="flex-[1.4]"
+            className="shrink grow"
           />
         </View>
       ) : null}

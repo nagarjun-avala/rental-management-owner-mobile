@@ -121,7 +121,7 @@ function Body({ e }: { e: ExpenseDTO }) {
         {pending ? (
           <View className="flex-row gap-2.5">
             {(["partly", "reject", "dispute"] as const).map((d) => (
-              <Button key={d} size="sm" variant="secondary" title={{ partly: "Other amount", reject: "Reject", dispute: "Dispute" }[d]} onPress={() => setAsk(d)} className={d === "partly" ? "flex-[1.45]" : "flex-1"} />
+              <Button key={d} size="sm" variant="secondary" title={{ partly: "Other amount", reject: "Reject", dispute: "Dispute" }[d]} onPress={() => setAsk(d)} className="shrink grow" />
             ))}
           </View>
         ) : null}
@@ -250,8 +250,8 @@ function AskSheet({ ask, e, busy, error, onClose, onSend }: { ask: Decision | nu
           />
           {error ? <Banner tone="bad">{error}</Banner> : null}
           <View className="flex-row gap-3">
-            <Button variant="secondary" title="Cancel" onPress={onClose} className="flex-1" />
-            <Button title={a?.button ?? "Send"} disabled={!ok} loading={busy} onPress={send} className="flex-[1.6]" />
+            <Button variant="secondary" title="Cancel" onPress={onClose} className="shrink grow" />
+            <Button title={a?.button ?? "Send"} disabled={!ok} loading={busy} onPress={send} className="shrink grow" />
           </View>
         </View>
       </KeyboardAvoidingView>
